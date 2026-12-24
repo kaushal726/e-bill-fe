@@ -15,3 +15,5 @@ export const describePlan = ({ name, price, per }: Plan) =>
 
 export const whatsappLink = (message: string) =>
   `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(message)}`
+
+export const GET_APP_LINK = whatsappLink('Hello, I want e-BillX for my shop.')

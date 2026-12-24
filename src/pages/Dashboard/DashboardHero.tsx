@@ -1,4 +1,4 @@
-import { Box, Grid, HStack, ProgressCircle, Stack, Text } from '@chakra-ui/react'
+import { AbsoluteCenter, Box, Grid, HStack, ProgressCircle, Stack, Text } from '@chakra-ui/react'
 import { ArrowDownRight, ArrowUpRight, Boxes, CreditCard, Package2, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { DashboardStats } from '@/hooks/useDashboardStats'
@@ -69,7 +69,9 @@ const AdvanceShare = ({ advance, sales }: { advance: number; sales: number }) =>
           <ProgressCircle.Track />
           <ProgressCircle.Range strokeLinecap="round" />
         </ProgressCircle.Circle>
-        <ProgressCircle.ValueText fontWeight="800" color="gray.900" />
+        <AbsoluteCenter>
+          <ProgressCircle.ValueText fontSize="xs" fontWeight="800" color="gray.900" />
+        </AbsoluteCenter>
       </ProgressCircle.Root>
       <Box>
         <Text fontSize="sm" color="gray.600">

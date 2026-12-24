@@ -13,6 +13,7 @@ import type { PartyType } from '@/types/models'
 import { toDay } from '@/utils/dates'
 import { formatMoney } from '@/utils/format'
 import { EMPTY_SPLITS, splitTotal, toSplitPayload } from '@/utils/paymentSplits'
+import { createSaveKey } from '@/utils/saveKey'
 
 export type PaymentTarget = {
   type: PartyType
@@ -57,6 +58,7 @@ const PaymentForm = ({ target: fixedTarget, onClose }: PaymentModalProps) => {
   const [splits, setSplits] = useState(EMPTY_SPLITS)
   const [paymentDate, setPaymentDate] = useState(toDay())
   const [note, setNote] = useState('')
+  const [saveKey] = useState(createSaveKey)
   const target = fixedTarget ?? picked
   const amount = splitTotal(splits)
   const due = Math.max(0, target?.due ?? 0)
@@ -64,7 +66,7 @@ const PaymentForm = ({ target: fixedTarget, onClose }: PaymentModalProps) => {
 
   const confirm = useConfirm()
   const save = useApiMutation(
-    (body: object) => request('post', API_ENDPOINTS.PAYMENT.CREATE, { body }),
+    (body: object) => request('post', API_ENDPOINTS.PAYMENT.CREATE, { body, saveKey }),
     type === 'customer' ? 'Money received' : 'Payment saved',
   )
 

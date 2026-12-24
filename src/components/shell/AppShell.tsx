@@ -9,7 +9,7 @@ import { NavList } from './NavList'
 
 // After the first page has loaded its own data.
 const PRELOAD_DELAY_MS = 1500
-const SIDEBAR_WIDTH = '236px'
+const SIDEBAR_WIDTH = '252px'
 
 const PageLoader = () => (
   <Center h="100%">
@@ -41,13 +41,19 @@ export const AppShell = () => {
         bg="navy"
         color="white"
       >
-        <Box px="5" pt="5" pb="4">
-          <Brand />
+        <Box px="5" pt="5" pb="5">
+          <Brand size="md" />
         </Box>
-        <Box flex="1" overflowY="auto" px="3" pb="4" css={{ scrollbarWidth: 'none' }}>
+        <Box
+          flex="1"
+          overflowY="auto"
+          px="3"
+          pb="4"
+          css={{ scrollbarWidth: 'thin', scrollbarColor: '#334155 transparent' }}
+        >
           <NavList />
         </Box>
-        <Box p="2" borderTopWidth="1px" borderColor="whiteAlpha.200">
+        <Box p="3" borderTopWidth="1px" borderColor="whiteAlpha.200">
           <AccountMenu />
         </Box>
       </Flex>

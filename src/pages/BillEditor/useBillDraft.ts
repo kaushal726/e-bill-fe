@@ -9,6 +9,7 @@ import { billTotals, type BillLine } from '@/utils/billMath'
 import { toDay } from '@/utils/dates'
 import { formatQty, round2, roundQty, toNumber } from '@/utils/format'
 import { EMPTY_SPLITS, splitsFromBill, splitTotal, toSplitPayload } from '@/utils/paymentSplits'
+import { createSaveKey } from '@/utils/saveKey'
 import { BILL_KINDS, type BillKind } from './billKinds'
 
 export type DraftParty = { id: string; name: string } | null
@@ -124,6 +125,7 @@ type BillDraftOptions = {
 export const useBillDraft = ({ kind, sale, party, onSaved }: BillDraftOptions) => {
   const confirm = useConfirm()
   const [startDraft] = useState(() => initialDraft(kind, sale, party))
+  const [saveKey] = useState(createSaveKey)
   const [draft, setDraft] = useState(startDraft)
   const hasUnsavedWork = useRef(false)
 
@@ -164,7 +166,7 @@ export const useBillDraft = ({ kind, sale, party, onSaved }: BillDraftOptions) =
     (body: object) =>
       sale
         ? request<SavedBill>('put', `${API_ENDPOINTS.SALE.UPDATE}/${sale._id}`, { body })
-        : request<SavedBill>('post', BILL_KINDS[kind].createUrl, { body }),
+        : request<SavedBill>('post', BILL_KINDS[kind].createUrl, { body, saveKey }),
     kind === 'sale' ? 'Bill saved' : 'Purchase saved',
   )
 

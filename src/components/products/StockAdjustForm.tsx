@@ -16,6 +16,7 @@ import { useApiMutation } from '@/hooks/useApi'
 import { useConfirm } from '@/hooks/useConfirm'
 import type { Product } from '@/types/models'
 import { formatQty, toNumber } from '@/utils/format'
+import { createSaveKey } from '@/utils/saveKey'
 import { ProductPicker } from './ProductPicker'
 
 type Reason = 'IN' | 'OUT' | 'damage'
@@ -38,12 +39,13 @@ export const StockAdjustForm = ({ product: fixed, onClose, onSaved }: StockAdjus
   const [reason, setReason] = useState<Reason>('IN')
   const [quantity, setQuantity] = useState('')
   const [note, setNote] = useState('')
+  const [saveKey] = useState(createSaveKey)
   const change = toNumber(quantity) * (reason === 'IN' ? 1 : -1)
   const stockAfter = (picked?.stock ?? 0) + change
 
   const confirm = useConfirm()
   const save = useApiMutation(
-    (body: object) => request('post', API_ENDPOINTS.STOCK_HISTORY.ADJUST, { body }),
+    (body: object) => request('post', API_ENDPOINTS.STOCK_HISTORY.ADJUST, { body, saveKey }),
     'Stock updated',
   )
 

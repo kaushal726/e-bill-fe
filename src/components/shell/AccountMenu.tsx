@@ -19,12 +19,13 @@ export const AccountMenu = ({ compact = false }: { compact?: boolean }) => {
           aria-label="Account menu"
           gap="2.5"
           p={compact ? '0' : '2'}
+          bg={compact ? undefined : 'navy.soft'}
           w={compact ? 'auto' : 'full'}
           minH="44px"
-          borderRadius="10px"
+          borderRadius="14px"
           textAlign="left"
           cursor="pointer"
-          _hover={{ bg: compact ? undefined : 'whiteAlpha.100' }}
+          _hover={{ bg: compact ? undefined : 'whiteAlpha.200' }}
         >
           <Avatar.Root size="sm" bg="warm" color="white">
             <Avatar.Fallback>{initials(profile?.shopName || name)}</Avatar.Fallback>

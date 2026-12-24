@@ -2,6 +2,7 @@ import { Box, Button, Flex, HStack, Stack, Text } from '@chakra-ui/react'
 import { Check, LogOut, MessageCircle, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Panel } from '@/components/data/Panel'
+import { MadeBy } from '@/components/common/MadeBy'
 import { notify } from '@/components/common/notify'
 import { Brand } from '@/components/shell/Brand'
 import { useLogout } from '@/hooks/useLogout'
@@ -131,6 +132,13 @@ const Subscription = () => {
           </Button>
         </HStack>
       </Panel>
+      <MadeBy
+        mt="auto"
+        bg="surface"
+        borderRadius={{ base: '18px', md: '22px' }}
+        px="5"
+        fontSize="sm"
+      />
     </Flex>
   )
 }

@@ -2,6 +2,7 @@ import { Box, Flex, HStack, IconButton, Stack, Text } from '@chakra-ui/react'
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { MadeByFoot } from '@/components/common/MadeBy'
 import { AccountMenu } from './AccountMenu'
 
 type PageProps = {
@@ -83,6 +84,7 @@ export const Page = ({ title, hint, actions, backTo, background, children }: Pag
         mx="auto"
       >
         {children}
+        <MadeByFoot mt="auto" />
       </Stack>
     </Flex>
   )

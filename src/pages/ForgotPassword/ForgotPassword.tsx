@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { API_ENDPOINTS } from '@/api/apiEndpoints'
 import { errorMessage, request } from '@/api/request'
+import { AuthField } from '@/components/auth/AuthField'
 import { AuthLayout } from '@/components/auth/AuthLayout'
-import { PasswordField } from '@/components/auth/PasswordField'
+import { PillButton } from '@/components/common/PillButton'
 import { notify } from '@/components/common/notify'
-import { TextField } from '@/components/form/fields'
 import { useForm } from '@/hooks/useForm'
 import { collectErrors, isEmail } from '@/utils/validate'
 
@@ -31,7 +31,7 @@ const useSendCode = (onSent: () => void) =>
     mutationFn: (emailId: string) =>
       request('post', API_ENDPOINTS.AUTH.FORGOT_PASSWORD_REQUEST, { body: { emailId } }),
     onSuccess: () => {
-      notify('Code sent. Check your email.', 'success')
+      notify('Check your email for the code.', 'success')
       onSent()
     },
     onError: showError,
@@ -52,8 +52,8 @@ const EmailStep = ({ onSent }: { onSent: (emailId: string) => void }) => {
         submit(() => send.mutate(emailId))
       }}
     >
-      <Stack gap="5">
-        <TextField
+      <Stack gap="3">
+        <AuthField
           label="Email"
           type="email"
           autoComplete="email"
@@ -61,9 +61,9 @@ const EmailStep = ({ onSent }: { onSent: (emailId: string) => void }) => {
           error={errors.emailId}
           onChange={set('emailId')}
         />
-        <Button type="submit" h="50px" fontSize="md" loading={send.isPending}>
+        <PillButton type="submit" h="64px" fontSize="lg" mt="1" loading={send.isPending}>
           Send code
-        </Button>
+        </PillButton>
       </Stack>
     </form>
   )
@@ -96,8 +96,8 @@ const ResetStep = ({ emailId, onChangeEmail }: { emailId: string; onChangeEmail:
         submit((form) => reset.mutate(form))
       }}
     >
-      <Stack gap="5">
-        <TextField
+      <Stack gap="3">
+        <AuthField
           label="6 digit code"
           maxLength={6}
           autoComplete="one-time-code"
@@ -105,23 +105,25 @@ const ResetStep = ({ emailId, onChangeEmail }: { emailId: string; onChangeEmail:
           error={errors.otp}
           onChange={set('otp')}
         />
-        <PasswordField
+        <AuthField
+          type="password"
           label="New password"
           autoComplete="new-password"
           value={values.password}
           error={errors.password}
           onChange={set('password')}
         />
-        <PasswordField
+        <AuthField
+          type="password"
           label="New password again"
           autoComplete="new-password"
           value={values.confirmPassword}
           error={errors.confirmPassword}
           onChange={set('confirmPassword')}
         />
-        <Button type="submit" h="50px" fontSize="md" loading={reset.isPending}>
+        <PillButton type="submit" h="64px" fontSize="lg" mt="1" loading={reset.isPending}>
           Change password
-        </Button>
+        </PillButton>
         <HStack justify="space-between">
           <Button variant="ghost" h="44px" onClick={onChangeEmail}>
             Change email
@@ -144,15 +146,19 @@ const ForgotPassword = () => {
   const [sentTo, setSentTo] = useState('')
   return (
     <AuthLayout
-      title={sentTo ? 'Enter the code' : 'Forgot password'}
-      text={sentTo ? `Sent to ${sentTo}` : 'We will email you a code'}
+      title={sentTo ? 'Enter the code' : 'Forgot password?'}
+      text={
+        sentTo
+          ? `If ${sentTo} is registered, the code is in your email.`
+          : 'We will email you a code.'
+      }
     >
       {sentTo ? (
         <ResetStep emailId={sentTo} onChangeEmail={() => setSentTo('')} />
       ) : (
         <EmailStep onSent={setSentTo} />
       )}
-      <Text asChild textAlign="center" fontSize="sm" fontWeight="600" color="accent.text" py="2">
+      <Text asChild display="block" textAlign="center" fontWeight="600" color="ink" py="2" mt="2">
         <Link to="/login">Back to log in</Link>
       </Text>
     </AuthLayout>

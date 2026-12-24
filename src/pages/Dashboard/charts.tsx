@@ -156,23 +156,36 @@ export const CategoryStockChart = ({ data }: { data: Charts['stockByCategory'] }
   </Frame>
 )
 
-const LABEL_LENGTH = 14
+/** Fits on two lines beside the bars. */
+const LABEL_LENGTH = 34
 const shorten = (label: string) =>
   label.length > LABEL_LENGTH ? `${label.slice(0, LABEL_LENGTH - 1).trim()}…` : label
 
+const PRODUCT_ROW_PX = 42
+/** The two number lines and the legend. */
+const AXES_AND_LEGEND_PX = 90
+
+/** One row for each product, so long names never run into each other. */
 export const TopProductsChart = ({ data }: { data: Charts['topSellingProducts'] }) => (
-  <Frame height="280px">
-    <BarChart data={data} margin={MARGIN}>
-      <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} vertical={false} />
-      <XAxis dataKey="label" tickFormatter={shorten} interval={0} {...AXIS} />
-      <YAxis yAxisId="left" tickFormatter={formatQty} width={42} {...AXIS} />
+  <Frame height={`${data.length * PRODUCT_ROW_PX + AXES_AND_LEGEND_PX}px`}>
+    <BarChart data={data} layout="vertical" margin={MARGIN} barGap={2}>
+      <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} horizontal={false} />
       <YAxis
-        yAxisId="right"
-        orientation="right"
-        tickFormatter={formatMoneyShort}
-        width={56}
+        dataKey="label"
+        type="category"
+        width={172}
+        tickFormatter={shorten}
+        interval={0}
         {...AXIS}
       />
+      <XAxis
+        xAxisId="quantity"
+        type="number"
+        orientation="top"
+        tickFormatter={formatQty}
+        {...AXIS}
+      />
+      <XAxis xAxisId="sales" type="number" tickFormatter={formatMoneyShort} {...AXIS} />
       <Tooltip
         formatter={(value: number, name: string) =>
           name === 'Sales' ? rupees(value) : formatQty(value)
@@ -181,19 +194,19 @@ export const TopProductsChart = ({ data }: { data: Charts['topSellingProducts'] 
       <Legend itemSorter={null} />
       <Bar
         animationDuration={CHART_ANIMATION_MS}
-        yAxisId="left"
+        xAxisId="quantity"
         name="Quantity"
         dataKey="qtySold"
         fill={CHART_COLORS.out}
-        radius={[8, 8, 0, 0]}
+        radius={[0, 8, 8, 0]}
       />
       <Bar
         animationDuration={CHART_ANIMATION_MS}
-        yAxisId="right"
+        xAxisId="sales"
         name="Sales"
         dataKey="revenue"
         fill={CHART_COLORS.in}
-        radius={[8, 8, 0, 0]}
+        radius={[0, 8, 8, 0]}
       />
     </BarChart>
   </Frame>

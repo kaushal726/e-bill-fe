@@ -1,6 +1,8 @@
 import { createSystem, defaultConfig, defineConfig, defineRecipe } from '@chakra-ui/react'
 
 const FONT_STACK = `'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif`
+/** Very large type on the landing page. */
+const DISPLAY_FONT_STACK = `'Gabarito', 'Inter', system-ui, sans-serif`
 
 const buttonRecipe = defineRecipe({
   base: {
@@ -58,7 +60,11 @@ const config = defineConfig({
         slowest: { value: '180ms' },
       },
       animations: { riseIn: { value: 'riseIn 130ms ease-out' } },
-      fonts: { body: { value: FONT_STACK }, heading: { value: FONT_STACK } },
+      fonts: {
+        body: { value: FONT_STACK },
+        heading: { value: FONT_STACK },
+        display: { value: DISPLAY_FONT_STACK },
+      },
     },
     semanticTokens: {
       colors: {

@@ -75,7 +75,7 @@ const Staff = () => {
       }
     >
       <StatStrip
-        isLoading={pay.isLoading}
+        sources={[pay, today]}
         stats={[
           {
             label: 'Salary earned this month',

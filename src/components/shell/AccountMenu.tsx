@@ -1,6 +1,8 @@
 import { Avatar, Box, HStack, Menu, Portal, Text } from '@chakra-ui/react'
-import { ChevronsUpDown, LogOut, Store } from 'lucide-react'
+import { ChevronsUpDown, Download, LogOut, Store } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { InstallSteps } from '@/components/install/InstallSteps'
+import { useInstall } from '@/hooks/useInstall'
 import { useLogout } from '@/hooks/useLogout'
 import { useProfile } from '@/hooks/useProfile'
 import { initials } from '@/utils/format'
@@ -8,6 +10,7 @@ import { initials } from '@/utils/format'
 export const AccountMenu = ({ compact = false }: { compact?: boolean }) => {
   const navigate = useNavigate()
   const logout = useLogout()
+  const { canInstall, install, isShowingSteps, closeSteps } = useInstall()
   const { data: profile } = useProfile()
   const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ')
 
@@ -51,12 +54,18 @@ export const AccountMenu = ({ compact = false }: { compact?: boolean }) => {
             <Menu.Item value="profile" minH="40px" onSelect={() => navigate('/profile')}>
               <Store size={16} aria-hidden /> Shop profile
             </Menu.Item>
+            {canInstall && (
+              <Menu.Item value="install" minH="40px" onSelect={install}>
+                <Download size={16} aria-hidden /> Install app
+              </Menu.Item>
+            )}
             <Menu.Item value="logout" minH="40px" color="bad" onSelect={logout}>
               <LogOut size={16} aria-hidden /> Log out
             </Menu.Item>
           </Menu.Content>
         </Menu.Positioner>
       </Portal>
+      <InstallSteps open={isShowingSteps} onClose={closeSteps} />
     </Menu.Root>
   )
 }

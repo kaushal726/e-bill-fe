@@ -10,6 +10,7 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react'
+import { InstallCard } from '@/components/install/InstallCard'
 import { formatMoneyShort, formatQty, pluralize } from '@/utils/format'
 import { DashboardCard } from './cards'
 import { WeekChart } from './charts'
@@ -179,6 +180,7 @@ const TopProducts = ({ view: { data } }: { view: DashboardView }) => {
 export const PhoneDashboard = ({ view }: { view: DashboardView }) => (
   <Stack gap="3">
     <Hero view={view} />
+    <InstallCard />
     <Shortcuts go={view.go} />
     <DuesScale view={view} />
     <Alerts view={view} />

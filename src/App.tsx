@@ -7,7 +7,14 @@ import { store } from '@/redux/store.ts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Provider as UIProvider } from '@/components/ui/provider.tsx'
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } })
+// Offline, a page should say that it could not load. By default the library waits without a word.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: shouldRetry, networkMode: 'always', refetchOnReconnect: true },
+    mutations: { networkMode: 'always' },
+  },
+})
+
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>

@@ -9,8 +9,18 @@ export type Stat = {
   onClick?: () => void
 }
 
+type Source = { isLoading: boolean; data: unknown }
+
 /** The first figure is the main one of the page and stands out. */
-type StatStripProps = { stats: Stat[]; isLoading?: boolean }
+type StatStripProps = {
+  stats: Stat[]
+  /** Every request the figures are worked out from. Leave out when all of it is already here. */
+  sources?: Source[]
+}
+
+/** In place of a figure that could not be loaded: a zero would be a wrong amount. */
+const UNKNOWN = '\u2013'
+const withoutFigure = ({ label, onClick }: Stat): Stat => ({ label, onClick, value: UNKNOWN })
 
 const FIGURE = { letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' } as const
 /** Lighter tones that stay readable on navy. */
@@ -63,7 +73,9 @@ const DesktopTile = ({
 )
 
 /** Phones get one card: a large main figure with the rest in a line under it. */
-const PhoneCard = ({ stats: [lead, ...others], isLoading }: Required<StatStripProps>) => (
+type PhoneCardProps = { stats: Stat[]; isLoading: boolean }
+
+const PhoneCard = ({ stats: [lead, ...others], isLoading }: PhoneCardProps) => (
   <Box hideFrom="md" bg="navy" color="white" borderRadius="22px" px="5" pt="4.5" pb="4">
     <Flex
       as={lead.onClick ? 'button' : 'div'}
@@ -124,17 +136,23 @@ const PhoneCard = ({ stats: [lead, ...others], isLoading }: Required<StatStripPr
   </Box>
 )
 
-export const StatStrip = ({ stats, isLoading = false }: StatStripProps) => (
-  <>
-    <PhoneCard stats={stats} isLoading={isLoading} />
-    <SimpleGrid
-      hideBelow="md"
-      columns={{ md: stats.length === 3 ? 3 : 2, xl: stats.length }}
-      gap={{ base: '3', xl: '4' }}
-    >
-      {stats.map((stat, index) => (
-        <DesktopTile key={stat.label} stat={stat} isLead={index === 0} isLoading={isLoading} />
-      ))}
-    </SimpleGrid>
-  </>
-)
+export const StatStrip = ({ stats, sources = [] }: StatStripProps) => {
+  const isLoading = sources.some((source) => source.isLoading)
+  const hasFailed = !isLoading && sources.some((source) => source.data === undefined)
+  const shown = hasFailed ? stats.map(withoutFigure) : stats
+
+  return (
+    <>
+      <PhoneCard stats={shown} isLoading={isLoading} />
+      <SimpleGrid
+        hideBelow="md"
+        columns={{ md: shown.length === 3 ? 3 : 2, xl: shown.length }}
+        gap={{ base: '3', xl: '4' }}
+      >
+        {shown.map((stat, index) => (
+          <DesktopTile key={stat.label} stat={stat} isLead={index === 0} isLoading={isLoading} />
+        ))}
+      </SimpleGrid>
+    </>
+  )
+}

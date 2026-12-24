@@ -66,8 +66,8 @@ const Products = () => {
     search: list.search,
     ...list.filters,
   })
-  const { data: report, isLoading } = useApiQuery<ProductSummary>(API_ENDPOINTS.PRODUCTS.ANALYTICS)
-  const summary = report?.summary
+  const report = useApiQuery<ProductSummary>(API_ENDPOINTS.PRODUCTS.ANALYTICS)
+  const summary = report.data?.summary
 
   return (
     <Page
@@ -80,7 +80,7 @@ const Products = () => {
       }
     >
       <StatStrip
-        isLoading={isLoading}
+        sources={[report]}
         stats={[
           {
             label: 'Stock value',

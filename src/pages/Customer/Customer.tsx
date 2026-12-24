@@ -55,15 +55,13 @@ const Customer = () => {
     search: list.search,
     ...list.filters,
   })
-  const { data: dues, isLoading: isDuesLoading } = useApiQuery<DuesSummary>(
-    API_ENDPOINTS.PAYMENT.SUMMARY,
-  )
+  const dues = useApiQuery<DuesSummary>(API_ENDPOINTS.PAYMENT.SUMMARY)
   const everyone = useApiQuery<CustomerReply>(API_ENDPOINTS.CUSTOMERS.SEARCH, { page: 1, limit: 1 })
   const remove = useApiMutation(
     (id: string) => request('delete', `${API_ENDPOINTS.CUSTOMERS.DELETE}/${id}`),
     'Customer deleted',
   )
-  const summary = dues?.customer
+  const summary = dues.data?.customer
 
   return (
     <Page
@@ -76,7 +74,7 @@ const Customer = () => {
       }
     >
       <StatStrip
-        isLoading={isDuesLoading}
+        sources={[dues, everyone]}
         stats={[
           {
             label: 'To collect',

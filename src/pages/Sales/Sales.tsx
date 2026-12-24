@@ -58,10 +58,11 @@ const Sales = () => {
     ...periodParams(period),
     sortBy: 'saleDate',
   })
-  const { data: stats, isLoading } = useApiQuery<PaymentAnalytics>(
+  const report = useApiQuery<PaymentAnalytics>(
     API_ENDPOINTS.PAYMENT.ANALYTICS,
     periodRange(statPeriod),
   )
+  const stats = report.data
   const { data: team } = useApiQuery<{ staff: Staff[] }>(API_ENDPOINTS.STAFF.BASE, {
     page: 1,
     limit: 100,
@@ -74,7 +75,7 @@ const Sales = () => {
       actions={<AddButton desktopOnly label="New bill" onClick={() => navigate('/sales/new')} />}
     >
       <StatStrip
-        isLoading={isLoading}
+        sources={[report]}
         stats={[
           {
             label: `Sales, ${periodLabel}`,

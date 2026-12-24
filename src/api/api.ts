@@ -14,6 +14,7 @@ import axios from 'axios'
 import API_ENDPOINTS from './apiEndpoints'
 
 const toast = ToasterUtil()
+const OFFLINE_TOAST_ID = 'offline'
 
 const isAuthRoute = (url?: string) => {
   if (!url) {
@@ -90,7 +91,7 @@ API.interceptors.response.use(
 
     if (!error.response) {
       console.error('Network error — offline?')
-      toast('You are offline', 'error')
+      toast('You are offline', 'error', OFFLINE_TOAST_ID)
     }
 
     return Promise.reject(error)

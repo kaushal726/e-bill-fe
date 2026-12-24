@@ -81,7 +81,7 @@ const PaymentDues = () => {
   return (
     <Page title="Dues" actions={<AddButton label="Add payment" onClick={() => setPaying(true)} />}>
       <StatStrip
-        isLoading={query.isLoading}
+        sources={[query]}
         stats={[
           {
             label: 'To collect',

@@ -89,15 +89,13 @@ const Suppliers = () => {
     search: list.search,
     ...list.filters,
   })
-  const { data: dues, isLoading: isDuesLoading } = useApiQuery<DuesSummary>(
-    API_ENDPOINTS.PAYMENT.SUMMARY,
-  )
+  const dues = useApiQuery<DuesSummary>(API_ENDPOINTS.PAYMENT.SUMMARY)
   const everyone = useApiQuery<SupplierReply>(API_ENDPOINTS.SUPPLIERS.BASE, { page: 1, limit: 1 })
   const remove = useApiMutation(
     (id: string) => request('delete', `${API_ENDPOINTS.SUPPLIERS.DELETE}/${id}`),
     'Supplier deleted',
   )
-  const summary = dues?.supplier
+  const summary = dues.data?.supplier
 
   return (
     <Page
@@ -110,7 +108,7 @@ const Suppliers = () => {
       }
     >
       <StatStrip
-        isLoading={isDuesLoading}
+        sources={[dues, everyone]}
         stats={[
           {
             label: 'To pay',

@@ -76,7 +76,7 @@ export const PaySheet = () => {
   return (
     <>
       <StatStrip
-        isLoading={query.isLoading}
+        sources={[query]}
         stats={[
           {
             label: 'Salary to pay',

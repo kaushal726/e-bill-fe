@@ -10,14 +10,15 @@ import {
 
 const SubscriptionGuard = () => {
   const isOnPlanPage = useLocation().pathname === SUBSCRIPTION_ROUTE
-  const { data: profile, isLoading } = useProfile()
+  const { data: profile, isLoading, isFetched } = useProfile()
   const isEnded = isPlanEnded(profile)
 
   useEffect(() => {
     if (profile && !isEnded) clearSubscriptionInactive()
   }, [profile, isEnded])
 
-  if (isLoading) {
+  // Only the first time: a page that is open must stay open while the shop is asked for again.
+  if (isLoading && !isFetched) {
     return (
       <Center h="100dvh" bg="canvas">
         <Spinner color="accent" size="lg" aria-label="Loading" />

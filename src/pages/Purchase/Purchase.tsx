@@ -64,10 +64,11 @@ const Purchase = () => {
       sortBy: 'purchaseDate',
     },
   )
-  const { data: stats, isLoading } = useApiQuery<PaymentAnalytics>(
+  const report = useApiQuery<PaymentAnalytics>(
     API_ENDPOINTS.PAYMENT.ANALYTICS,
     periodRange(statPeriod),
   )
+  const stats = report.data
   const periodLabel = PERIODS.find(({ value }) => value === statPeriod)?.label.toLowerCase()
 
   return (
@@ -81,7 +82,7 @@ const Purchase = () => {
       }
     >
       <StatStrip
-        isLoading={isLoading}
+        sources={[report]}
         stats={[
           {
             label: `Purchases, ${periodLabel}`,

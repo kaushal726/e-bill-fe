@@ -73,7 +73,7 @@ const Payments = () => {
     ...filters,
     ...periodParams(period),
   })
-  const { data: dues } = useApiQuery<DuesSummary>(API_ENDPOINTS.PAYMENT.SUMMARY)
+  const dues = useApiQuery<DuesSummary>(API_ENDPOINTS.PAYMENT.SUMMARY)
   const totals = query.data?.totals
   const periodLabel = PERIODS.find(({ value }) => value === (period || 'all'))?.label
 
@@ -83,7 +83,7 @@ const Payments = () => {
       actions={<AddButton label="Add payment" onClick={() => setAdding(true)} />}
     >
       <StatStrip
-        isLoading={query.isLoading}
+        sources={[query, dues]}
         stats={[
           {
             label: 'Collected on dues',
@@ -93,7 +93,7 @@ const Payments = () => {
           { label: 'Paid to suppliers', value: formatMoney(totals?.paid), hint: periodLabel },
           {
             label: 'Still to collect',
-            value: formatMoney(dues?.customer.receivableAmount),
+            value: formatMoney(dues.data?.customer.receivableAmount),
             hint: 'See dues',
             tone: 'bad',
             onClick: () => navigate('/payments/dues'),

@@ -136,7 +136,7 @@ const ProductAnalytics = () => {
       }
     >
       <StatStrip
-        isLoading={query.isLoading}
+        sources={[query]}
         stats={[
           {
             label: 'Sales',

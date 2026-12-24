@@ -85,16 +85,9 @@ export const API_ENDPOINTS = {
     GET_BY_ID: '/purchase',
     UPDATE: '/purchase/update',
     DELETE: '/purchase/delete',
-    INVOICE: '/purchase',
     EXPORT: '/purchase/export',
     IMPORT: '/purchase/import',
     TEMPLATE: '/purchase/template/sample',
-  },
-
-  PURCHASE_RETURN: {
-    BASE: '/purchase-return/list',
-    CREATE: '/purchase-return/create',
-    GET_BY_ID: '/purchase-return',
   },
 
   SALE: {
@@ -103,16 +96,9 @@ export const API_ENDPOINTS = {
     GET_BY_ID: '/sale',
     UPDATE: '/sale/update',
     DELETE: '/sale/delete',
-    INVOICE: '/sale/invoice',
     NEXT_INVOICE: '/sale/next-invoice-number',
     STAFF_INCENTIVE_SUMMARY: '/sale/staff-incentive-summary',
     STAFF_MONTHLY_INCENTIVE: '/sale/staff-incentive',
-  },
-
-  SALE_RETURN: {
-    BASE: '/sale-return/list',
-    CREATE: '/sale-return/create',
-    GET_BY_ID: '/sale-return',
   },
 
   PAYMENT: {
@@ -121,6 +107,8 @@ export const API_ENDPOINTS = {
     DUES: '/payment/dues',
     SUMMARY: '/payment/summary',
     ANALYTICS: '/payment/analytics',
+    LEDGER: '/payment/ledger',
+    DELETE: '/payment/delete',
     GET_BY_ID: '/payment',
   },
 
@@ -141,14 +129,6 @@ export const API_ENDPOINTS = {
     DATE: '/attendance/date',
     WEEKLY_SALARY: '/attendance/weekly-salary',
     MONTHLY_SALARY: '/attendance/monthly-salary',
-  },
-
-  BILL: {
-    BASE: '/bill/list',
-    CREATE: '/bill/create',
-    GET_BY_ID: '/bill',
-    UPDATE: '/bill/update',
-    DELETE: '/bill/delete',
   },
 
   SYSTEM: {

@@ -1,5 +1,6 @@
 import { API } from '@/api/api'
 import API_ENDPOINTS from '@/api/apiEndpoints'
+import type { Settlement } from '@/types/models'
 import { useQuery } from '@tanstack/react-query'
 
 type CountTotal = {
@@ -64,17 +65,18 @@ type RecentSale = {
   totalAmount: number
   paidAmount: number
   dueAmount: number
-  paymentStatus: string
+  settlement: Settlement
 }
 
 type RecentPurchase = {
   _id: string
+  supplierName: string
   invoiceNumber: string
   purchaseDate: string
   totalAmount: number
   paidAmount: number
   dueAmount: number
-  paymentStatus: string
+  settlement: Settlement
 }
 
 type DashboardStats = {
@@ -98,6 +100,8 @@ type DashboardStats = {
     byStatus: StatusBucket
   }
   profit: {
+    /** Sales minus what the sold items cost. */
+    estimatedThisMonth: number
     thisMonth: number
     allTime: number
   }

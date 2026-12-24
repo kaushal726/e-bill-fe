@@ -1,39 +1,54 @@
-import { setActiveTab } from '@/redux/slices/dockSlice'
-import { Box } from '@chakra-ui/react'
-import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { setHeader, clearHeader } from '@/redux/slices/headerSlice'
-import { DashboardGrid } from './DashboardGrid'
-import { DashBoardFooter } from './DashBoardFooter'
+import { Grid, Skeleton, Stack } from '@chakra-ui/react'
+import { useNavigate } from 'react-router-dom'
+import { AddButton } from '@/components/data/AddButton'
+import { Panel } from '@/components/data/Panel'
+import { ErrorState } from '@/components/data/States'
+import { Page } from '@/components/shell/Page'
+import { useDashboardStats, type DashboardStats } from '@/hooks/useDashboardStats'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { DesktopDashboard } from './DesktopDashboard'
+import { PhoneDashboard } from './PhoneDashboard'
+import { useDashboardView } from './useDashboardView'
 
-function Dashboard() {
-  const dispatch = useDispatch()
+const PAGE_BACKGROUND = 'linear-gradient(180deg, #fffaf5 0%, #f8fafc 36%, #eef2ff 100%)'
+const LOADING_TILES = 4
 
-  useEffect(() => {
-    dispatch(setActiveTab('home'))
-    dispatch(
-      setHeader({
-        title: 'Dashboard',
-        subtitle: 'Live business analytics, collections, stock, and transaction flow',
-      }),
-    )
+const DashboardLoading = () => (
+  <Stack gap={5} aria-label="Loading">
+    <Skeleton h="300px" borderRadius="30px" />
+    <Grid templateColumns={{ base: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' }} gap={4}>
+      {Array.from({ length: LOADING_TILES }, (_, index) => (
+        <Skeleton key={index} h="120px" borderRadius="26px" />
+      ))}
+    </Grid>
+    <Skeleton h="340px" borderRadius="28px" />
+  </Stack>
+)
 
-    return () => {
-      dispatch(clearHeader())
-    }
-  }, [dispatch])
+const DashboardContent = ({ data }: { data: DashboardStats }) => {
+  const isPhone = useIsPhone()
+  const view = useDashboardView(data)
+  return isPhone ? <PhoneDashboard view={view} /> : <DesktopDashboard view={view} />
+}
+
+const Dashboard = () => {
+  const navigate = useNavigate()
+  const { data, isLoading, refetch } = useDashboardStats()
+
   return (
-    <Box
-      height={'100%'}
-      minH="100%"
-      overflowY="auto"
-      bg="linear-gradient(180deg, #fffaf5 0%, #f8fafc 36%, #eef2ff 100%)"
+    <Page
+      title="Dashboard"
+      background={PAGE_BACKGROUND}
+      actions={<AddButton desktopOnly label="New bill" onClick={() => navigate('/sales/new')} />}
     >
-      <Box px={{ base: 4, md: 6 }} py={{ base: 4, md: 6 }}>
-        <DashboardGrid />
-        <DashBoardFooter />
-      </Box>
-    </Box>
+      {isLoading && <DashboardLoading />}
+      {!isLoading && !data && (
+        <Panel>
+          <ErrorState onRetry={refetch} />
+        </Panel>
+      )}
+      {data && <DashboardContent data={data} />}
+    </Page>
   )
 }
 

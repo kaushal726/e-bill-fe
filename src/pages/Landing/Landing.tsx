@@ -1,43 +1,38 @@
-import {
-  HeroSection,
-  TrustBar,
-  WhatWeDoSection,
-  FeaturesSection,
-  HowItWorks,
-  AudienceSection,
-  ScreenshotsSection,
-  CTASection,
-  Footer,
-  LandingHeader,
-} from '@/components/landing'
 import { Box } from '@chakra-ui/react'
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { Footer, LastCall, PhoneBar } from './Closing'
+import { DeviceShow } from './DeviceShow'
+import { Features } from './Features'
+import { HowToStart } from './HowToStart'
+import { LandingHero } from './LandingHero'
+import { Prices } from './Prices'
+import { Questions } from './Questions'
+import { TopBar } from './TopBar'
 
-const MotionBox = motion.create(Box)
-
-export default function Landing() {
+const Landing = () => {
+  const first = useRef<HTMLDivElement>(null)
+  const last = useRef<HTMLDivElement>(null)
   return (
-    <MotionBox
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      bg="gray.950"
-      css={{
-        scrollBehavior: 'smooth',
-      }}
-    >
-      <LandingHeader />
-      <HeroSection />
-      <TrustBar />
-      <WhatWeDoSection />
-      <Box id="features">
-        <FeaturesSection />
+    <Box minH="100dvh" bg="white" color="ink" px="2">
+      <TopBar />
+      <Box as="main">
+        <Box ref={first}>
+          <LandingHero />
+        </Box>
+        <Features />
+        <DeviceShow />
+        <HowToStart />
+        <Prices />
+        <Box h="2" />
+        <Questions />
+        <Box ref={last}>
+          <LastCall />
+        </Box>
       </Box>
-      <HowItWorks />
-      <AudienceSection />
-      <ScreenshotsSection />
-      <CTASection />
       <Footer />
-    </MotionBox>
+      <PhoneBar first={first} last={last} />
+    </Box>
   )
 }
+
+export default Landing

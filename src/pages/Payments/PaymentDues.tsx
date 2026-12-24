@@ -1,335 +1,163 @@
-import { Flex, HStack, Text, Button, Box, SimpleGrid, VStack, Badge } from '@chakra-ui/react'
-import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { Box } from '@chakra-ui/react'
+import { HandCoins } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { API_ENDPOINTS } from '@/api/apiEndpoints'
+import { AddButton } from '@/components/data/AddButton'
+import { DataPanel } from '@/components/data/DataPanel'
+import { TwoLine, type Column } from '@/components/data/DataTable'
+import { ListEmpty } from '@/components/data/ListEmpty'
+import { ListToolbar } from '@/components/data/ListToolbar'
+import { Panel } from '@/components/data/Panel'
+import { StatStrip } from '@/components/data/StatStrip'
+import { StatusBadge } from '@/components/data/StatusBadge'
+import { PartyDrawer } from '@/components/party/PartyDrawer'
+import { AgeingBar } from '@/components/payments/AgeingBar'
+import { PaymentModal } from '@/components/payments/PaymentModal'
+import { Page } from '@/components/shell/Page'
+import { useApiQuery } from '@/hooks/useApi'
+import { useListState } from '@/hooks/useListState'
+import type { Dues, PartyDue } from '@/types/models'
+import { formatDate } from '@/utils/dates'
+import { formatMoney, formatQty, pluralize } from '@/utils/format'
+import { matchesText, paginate } from '@/utils/paging'
 
-import { setHeader, clearHeader } from '@/redux/slices/headerSlice'
-import { usePaymentDues, usePaymentSummary } from '@/hooks/usePayment'
+const SIDES = [
+  { value: '', label: 'To collect' },
+  { value: 'supplier', label: 'To pay' },
+] as const
 
-const fmt = (n: number) =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(n)
+const SORTS = [
+  { value: 'oldest', label: 'Waiting longest' },
+  { value: 'name', label: 'Name' },
+]
+
+const SORTERS: Record<string, (a: PartyDue, b: PartyDue) => number> = {
+  '': (a, b) => b.totalDue - a.totalDue,
+  oldest: (a, b) => b.oldestDueDays - a.oldestDueDays,
+  name: (a, b) => a.partyName.localeCompare(b.partyName),
+}
+
+const OLD_AFTER_DAYS = 30
+const VERY_OLD_AFTER_DAYS = 60
+
+const WaitBadge = ({ days }: { days: number }) => {
+  const tone = days > VERY_OLD_AFTER_DAYS ? 'bad' : days > OLD_AFTER_DAYS ? 'warn' : 'neutral'
+  return <StatusBadge tone={tone}>{days > 0 ? pluralize(days, 'day') : 'New'}</StatusBadge>
+}
+
+const COLUMNS: Column<PartyDue>[] = [
+  {
+    header: 'Name',
+    width: '34%',
+    render: (row) => <TwoLine title={row.partyName} text={row.mobileNumber || 'Walk-in'} />,
+  },
+  { header: 'Open bills', render: (row) => formatQty(row.openBills) },
+  { header: 'Last bill', wideOnly: true, render: (row) => formatDate(row.lastTransactionDate) },
+  { header: 'Waiting', width: '120px', render: (row) => <WaitBadge days={row.oldestDueDays} /> },
+  { header: 'Due', align: 'right', render: (row) => <strong>{formatMoney(row.totalDue)}</strong> },
+]
+
+const dueKey = (row: PartyDue) => `${row.paidToType}-${row.partyId ?? row.partyName}`
 
 const PaymentDues = () => {
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const list = useListState(['type', 'sort'])
+  const [opened, setOpened] = useState<PartyDue | null>(null)
+  const [isPaying, setPaying] = useState(false)
+  const query = useApiQuery<Dues>(API_ENDPOINTS.PAYMENT.DUES)
+  const isSupplier = list.filters.type === 'supplier'
+  const summary = query.data?.summary
+  const side = isSupplier ? summary?.supplier : summary?.customer
 
-  const { data: duesData, isLoading } = usePaymentDues()
-  const { data: summary } = usePaymentSummary()
+  const { rows, pagination } = useMemo(() => {
+    const all = (isSupplier ? query.data?.suppliers : query.data?.customers) ?? []
+    const found = all
+      .filter((row) => matchesText(list.search, row.partyName, row.mobileNumber))
+      .sort(SORTERS[list.filters.sort] ?? SORTERS[''])
+    return paginate(found, list.page)
+  }, [query.data, isSupplier, list.search, list.filters.sort, list.page])
 
-  useEffect(() => {
-    dispatch(
-      setHeader({
-        title: 'Outstanding Dues',
-        subtitle: 'Who owes you and who you owe',
-      }),
-    )
-    return () => {
-      dispatch(clearHeader())
-    }
-  }, [dispatch])
-
-  const supplierTotal =
-    duesData?.suppliers?.reduce((acc, r) => acc + Number(r.totalDue ?? r.totalAmount ?? 0), 0) ?? 0
-
-  const customerTotal =
-    duesData?.customers?.reduce((acc, r) => acc + Number(r.totalDue ?? r.totalAmount ?? 0), 0) ?? 0
+  const net = summary?.netOutstanding ?? 0
 
   return (
-    <Flex
-      bg="linear-gradient(180deg, #eef2f6 0%, #e8edf3 48%, #e2e8f0 100%)"
-      width="100%"
-      minH="100%"
-      flexDir="column"
-      px={{ base: 4, md: 6 }}
-      py={{ base: 4, md: 5 }}
-      overflowY="auto"
-    >
-      {/* Back button */}
-      <HStack mb={4}>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate('/payments')}
-          px={2}
-          color="gray.600"
-        >
-          <HStack gap={1.5}>
-            <ArrowLeft size={15} />
-            <Text fontSize="sm">Back to Payments</Text>
-          </HStack>
-        </Button>
-      </HStack>
-
-      {/* Summary counters */}
-      <SimpleGrid columns={{ base: 2, md: 4 }} gap={3} mb={5}>
-        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="16px" p={3}>
-          <Text fontSize="xs" color="gray.500" textTransform="uppercase" letterSpacing="0.06em">
-            Total Suppliers
-          </Text>
-          <Text mt={1} fontSize="xl" fontWeight="800" color="gray.900">
-            {duesData?.suppliers?.length ?? 0}
-          </Text>
-          <Text fontSize="xs" color="gray.400" mt={0.5}>
-            parties with dues
-          </Text>
-        </Box>
-        <Box bg="white" border="1px solid" borderColor="orange.100" borderRadius="16px" p={3}>
-          <Text fontSize="xs" color="orange.500" textTransform="uppercase" letterSpacing="0.06em">
-            You Owe Suppliers
-          </Text>
-          <Text mt={1} fontSize="xl" fontWeight="800" color="orange.600">
-            {fmt(supplierTotal)}
-          </Text>
-          <Text fontSize="xs" color="gray.400" mt={0.5}>
-            total outstanding
-          </Text>
-        </Box>
-        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="16px" p={3}>
-          <Text fontSize="xs" color="gray.500" textTransform="uppercase" letterSpacing="0.06em">
-            Total Customers
-          </Text>
-          <Text mt={1} fontSize="xl" fontWeight="800" color="gray.900">
-            {duesData?.customers?.length ?? 0}
-          </Text>
-          <Text fontSize="xs" color="gray.400" mt={0.5}>
-            parties with dues
-          </Text>
-        </Box>
-        <Box bg="white" border="1px solid" borderColor="blue.100" borderRadius="16px" p={3}>
-          <Text fontSize="xs" color="blue.500" textTransform="uppercase" letterSpacing="0.06em">
-            Customers Owe You
-          </Text>
-          <Text mt={1} fontSize="xl" fontWeight="800" color="blue.600">
-            {fmt(customerTotal)}
-          </Text>
-          <Text fontSize="xs" color="gray.400" mt={0.5}>
-            total receivable
-          </Text>
-        </Box>
-      </SimpleGrid>
-
-      {/* Net position */}
-      {summary && (
-        <Box bg="white" border="1px solid" borderColor="gray.100" borderRadius="16px" p={4} mb={5}>
-          <Flex align="center" justify="space-between" flexWrap="wrap" gap={3}>
-            <VStack align="start" gap={0}>
-              <Text fontSize="xs" color="gray.500" textTransform="uppercase" letterSpacing="0.06em">
-                Net Position
-              </Text>
-              <Text
-                fontSize="2xl"
-                fontWeight="800"
-                color={customerTotal - supplierTotal >= 0 ? 'green.600' : 'red.600'}
-              >
-                {fmt(Math.abs(customerTotal - supplierTotal))}
-              </Text>
-              <Text fontSize="xs" color="gray.400">
-                {customerTotal - supplierTotal >= 0
-                  ? 'You will receive more than you owe'
-                  : 'You owe more than you will receive'}
-              </Text>
-            </VStack>
-            <HStack gap={6}>
-              <VStack align="center" gap={0}>
-                <Text fontSize="xs" color="blue.500" fontWeight="600">
-                  Receivable
-                </Text>
-                <Text fontSize="lg" fontWeight="700" color="blue.600">
-                  {fmt(customerTotal)}
-                </Text>
-              </VStack>
-              <Text fontSize="xl" color="gray.300" fontWeight="300">
-                −
-              </Text>
-              <VStack align="center" gap={0}>
-                <Text fontSize="xs" color="orange.500" fontWeight="600">
-                  Payable
-                </Text>
-                <Text fontSize="lg" fontWeight="700" color="orange.600">
-                  {fmt(supplierTotal)}
-                </Text>
-              </VStack>
-            </HStack>
-          </Flex>
-        </Box>
+    <Page title="Dues" actions={<AddButton label="Add payment" onClick={() => setPaying(true)} />}>
+      <StatStrip
+        isLoading={query.isLoading}
+        stats={[
+          {
+            label: 'To collect',
+            value: formatMoney(summary?.customer.receivableAmount),
+            hint: `from ${pluralize(summary?.customer.dueCount ?? 0, 'person', 'people')}`,
+            onClick: () => list.setFilters({ type: '' }),
+          },
+          {
+            label: 'To pay',
+            value: formatMoney(summary?.supplier.payableAmount),
+            hint: `to ${pluralize(summary?.supplier.dueCount ?? 0, 'supplier')}`,
+            tone: 'bad',
+            onClick: () => list.setFilters({ type: 'supplier' }),
+          },
+          {
+            label: net >= 0 ? 'Left with you after both' : 'Short after both',
+            value: formatMoney(Math.abs(net)),
+            tone: net >= 0 ? 'good' : 'bad',
+          },
+        ]}
+      />
+      {side && side.dueCount > 0 && (
+        <Panel title={isSupplier ? 'How long you owe it' : 'How long it is pending'}>
+          <Box px={{ base: '4', md: '5' }} pb="5">
+            <AgeingBar ageing={side.ageing} />
+          </Box>
+        </Panel>
       )}
-
-      {/* Dues panels */}
-      <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-        {/* Suppliers — you owe them */}
-        <Box
-          bg="white"
-          border="1px solid"
-          borderColor="orange.100"
-          borderRadius="16px"
-          overflow="hidden"
-        >
-          <Flex
-            align="center"
-            justify="space-between"
-            px={4}
-            py={3}
-            bg="orange.50"
-            borderBottom="1px solid"
-            borderColor="orange.100"
-          >
-            <VStack align="start" gap={0}>
-              <Text fontSize="sm" fontWeight="700" color="orange.800">
-                Suppliers — You Owe Them
-              </Text>
-              <Text fontSize="xs" color="orange.600">
-                Outstanding payments to suppliers
-              </Text>
-            </VStack>
-            <Badge colorPalette="orange" fontSize="xs" px={2} py={1} borderRadius="8px">
-              {duesData?.suppliers?.length ?? 0} parties
-            </Badge>
-          </Flex>
-          <Box>
-            {isLoading ? (
-              <Flex align="center" justify="center" h="80px">
-                <Text fontSize="sm" color="gray.400">
-                  Loading...
-                </Text>
-              </Flex>
-            ) : !duesData?.suppliers?.length ? (
-              <Flex align="center" justify="center" h="80px">
-                <Text fontSize="sm" color="gray.400">
-                  No pending supplier dues
-                </Text>
-              </Flex>
-            ) : (
-              duesData.suppliers.map((row, idx) => (
-                <Flex
-                  key={row.partyId ?? `sup-${idx}`}
-                  align="center"
-                  justify="space-between"
-                  px={4}
-                  py={3}
-                  borderBottom="1px solid"
-                  borderColor="gray.50"
-                >
-                  <VStack align="start" gap={0}>
-                    <Text fontSize="sm" fontWeight="600" color="gray.800">
-                      {row.partyName}
-                    </Text>
-                    {row.mobileNumber && (
-                      <Text fontSize="xs" color="gray.400">
-                        {row.mobileNumber}
-                      </Text>
-                    )}
-                    {row.transactionCount != null && (
-                      <Text fontSize="xs" color="gray.400">
-                        {row.transactionCount} transaction{row.transactionCount !== 1 ? 's' : ''}
-                      </Text>
-                    )}
-                  </VStack>
-                  <VStack align="end" gap={0}>
-                    <Text fontSize="sm" fontWeight="700" color="orange.600">
-                      {fmt(Number(row.totalDue ?? row.totalAmount ?? 0))}
-                    </Text>
-                    {row.lastTransactionDate && (
-                      <Text fontSize="xs" color="gray.400">
-                        Last: {new Date(row.lastTransactionDate).toLocaleDateString('en-IN')}
-                      </Text>
-                    )}
-                  </VStack>
-                </Flex>
-              ))
-            )}
-          </Box>
-        </Box>
-
-        {/* Customers — they owe you */}
-        <Box
-          bg="white"
-          border="1px solid"
-          borderColor="blue.100"
-          borderRadius="16px"
-          overflow="hidden"
-        >
-          <Flex
-            align="center"
-            justify="space-between"
-            px={4}
-            py={3}
-            bg="blue.50"
-            borderBottom="1px solid"
-            borderColor="blue.100"
-          >
-            <VStack align="start" gap={0}>
-              <Text fontSize="sm" fontWeight="700" color="blue.800">
-                Customers — They Owe You
-              </Text>
-              <Text fontSize="xs" color="blue.600">
-                Outstanding receivables from customers
-              </Text>
-            </VStack>
-            <Badge colorPalette="blue" fontSize="xs" px={2} py={1} borderRadius="8px">
-              {duesData?.customers?.length ?? 0} parties
-            </Badge>
-          </Flex>
-          <Box>
-            {isLoading ? (
-              <Flex align="center" justify="center" h="80px">
-                <Text fontSize="sm" color="gray.400">
-                  Loading...
-                </Text>
-              </Flex>
-            ) : !duesData?.customers?.length ? (
-              <Flex align="center" justify="center" h="80px">
-                <Text fontSize="sm" color="gray.400">
-                  No pending customer dues
-                </Text>
-              </Flex>
-            ) : (
-              duesData.customers.map((row, idx) => (
-                <Flex
-                  key={row.partyId ?? `cus-${idx}`}
-                  align="center"
-                  justify="space-between"
-                  px={4}
-                  py={3}
-                  borderBottom="1px solid"
-                  borderColor="gray.50"
-                >
-                  <VStack align="start" gap={0}>
-                    <Text fontSize="sm" fontWeight="600" color="gray.800">
-                      {row.partyName}
-                    </Text>
-                    {row.mobileNumber && (
-                      <Text fontSize="xs" color="gray.400">
-                        {row.mobileNumber}
-                      </Text>
-                    )}
-                    {row.transactionCount != null && (
-                      <Text fontSize="xs" color="gray.400">
-                        {row.transactionCount} transaction{row.transactionCount !== 1 ? 's' : ''}
-                      </Text>
-                    )}
-                  </VStack>
-                  <VStack align="end" gap={0}>
-                    <Text fontSize="sm" fontWeight="700" color="blue.600">
-                      {fmt(Number(row.totalDue ?? row.totalAmount ?? 0))}
-                    </Text>
-                    {row.lastTransactionDate && (
-                      <Text fontSize="xs" color="gray.400">
-                        Last: {new Date(row.lastTransactionDate).toLocaleDateString('en-IN')}
-                      </Text>
-                    )}
-                  </VStack>
-                </Flex>
-              ))
-            )}
-          </Box>
-        </Box>
-      </SimpleGrid>
-    </Flex>
+      <DataPanel
+        query={query}
+        rows={rows}
+        rowKey={dueKey}
+        columns={COLUMNS}
+        onOpen={setOpened}
+        phoneRow={(row) => ({
+          avatar: row.partyName,
+          title: row.partyName,
+          subtitle: row.openBills
+            ? pluralize(row.openBills, 'open bill')
+            : row.mobileNumber || 'Walk-in',
+          value: formatMoney(row.totalDue),
+          badge: <WaitBadge days={row.oldestDueDays} />,
+        })}
+        pagination={pagination}
+        onPageChange={list.setPage}
+        toolbar={
+          <ListToolbar
+            list={list}
+            searchPlaceholder="Search name or mobile"
+            tabs={{ key: 'type', label: 'Side', options: SIDES }}
+            filters={[{ key: 'sort', label: 'Sort by', allLabel: 'Biggest first', options: SORTS }]}
+          />
+        }
+        empty={
+          <ListEmpty
+            icon={HandCoins}
+            hasFilters={!!list.search}
+            onClear={list.clearAll}
+            title={isSupplier ? 'You owe nothing' : 'Nobody owes you'}
+            text="Every bill is settled."
+          />
+        }
+      />
+      <PartyDrawer
+        party={
+          opened && {
+            type: opened.paidToType,
+            id: opened.partyId,
+            name: opened.partyName,
+            mobileNumber: opened.mobileNumber,
+          }
+        }
+        onClose={() => setOpened(null)}
+      />
+      <PaymentModal open={isPaying} onClose={() => setPaying(false)} />
+    </Page>
   )
 }
 

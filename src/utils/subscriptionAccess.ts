@@ -1,3 +1,5 @@
+import type { Profile } from '@/types/models'
+
 const SUBSCRIPTION_INACTIVE_KEY = 'eb_subscription_inactive'
 const SUBSCRIPTION_NOTICE_KEY = 'eb_subscription_notice_shown'
 
@@ -69,4 +71,11 @@ export const isSubscriptionLocked = (subscriptionStatus?: string | null) => {
   }
 
   return hasInactiveSubscriptionFlag()
+}
+
+/** The profile is the truth. The flag is only for when it could not be loaded. */
+export const isPlanEnded = (profile: Profile | null | undefined) => {
+  if (!profile) return hasInactiveSubscriptionFlag()
+  const plan = profile.subscription
+  return !!plan && (!plan.isActive || new Date(plan.expiresAt) <= new Date())
 }
